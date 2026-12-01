@@ -1,7 +1,6 @@
-import { useEffect, useState } from 'react';
-import { BrowserRouter } from 'react-router-dom';
-import { About, Contact, Education, Experience, Feedbacks, Hero, Navbar, Tech, Works, StarsCanvas } from './components';
-import Adventure from './adventure/Adventure';
+import { lazy, Suspense, useEffect, useState } from 'react';
+const Adventure = lazy(() => import('./adventure/Adventure'));
+const OldSite = lazy(() => import('./OldSite'));
 import { Ninja } from './game/characters';
 import AppleSite from './apple/AppleSite';
 import memojiHand from './assets/apple/memoji_hand.png';
@@ -132,7 +131,11 @@ const App = () => {
   if (mode === null) return <Chooser onPick={choose} />;
 
   if (mode === 'game') {
-    return <Adventure onFormal={() => choose('formal')} />;
+    return (
+      <Suspense fallback={<div style={{ minHeight: '100vh', background: '#000' }} />}>
+        <Adventure onFormal={() => choose('formal')} />
+      </Suspense>
+    );
   }
 
   // Classic = the new Apple-style site. Add ?old to the address to see the previous formal site.
@@ -141,34 +144,9 @@ const App = () => {
   }
 
   return (
-    <BrowserRouter>
-      <div className="relative z-0 bg-primary">
-        <div className='bg-hero-pattern bg-cover bg-no-repeat bg-center'>
-          <Navbar />
-          <Hero />
-        </div>
-        <About />
-        <Education />
-        <Experience />
-        <Tech />
-        <Works />
-        <Feedbacks />
-        <div className="relative z-0">
-          <Contact />
-          <StarsCanvas />
-        </div>
-        <div className="relative z-10 pb-8 text-center text-[12px] text-secondary">
-          &copy; {new Date().getFullYear()} Ezhil Nilavan Kalaimani. All rights reserved.
-        </div>
-      </div>
-      <button
-        type="button"
-        onClick={() => choose('game')}
-        className="fixed bottom-5 left-5 z-[60] rounded-xl border border-[#915EFF] bg-black px-4 py-2 text-[14px] font-bold text-white hover:bg-[#915EFF]"
-      >
-        🎮 Game version
-      </button>
-    </BrowserRouter>
+    <Suspense fallback={<div style={{ minHeight: '100vh' }} />}>
+      <OldSite onGame={() => choose('game')} />
+    </Suspense>
   );
 };
 
